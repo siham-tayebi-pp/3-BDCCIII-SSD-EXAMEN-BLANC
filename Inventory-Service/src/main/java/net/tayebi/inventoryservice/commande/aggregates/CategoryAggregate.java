@@ -29,6 +29,7 @@ public class CategoryAggregate {
                 cmd.getId(), cmd.getName(), cmd.getDescription()));
     }
 
+
     // Fonction d'évolution : mise à jour de l'état
     @EventSourcingHandler
     public void on(CategoryCreatedEvent event) {

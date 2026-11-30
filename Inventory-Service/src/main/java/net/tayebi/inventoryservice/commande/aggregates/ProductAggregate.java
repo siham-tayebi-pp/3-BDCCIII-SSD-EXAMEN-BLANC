@@ -5,11 +5,19 @@ import net.tayebi.inventoryservice.commande.commandes.UpdateStockCommand;
 import net.tayebi.inventoryservice.commande.events.ProductCreatedEvent;
 import net.tayebi.inventoryservice.commande.events.StockUpdatedEvent;
 import net.tayebi.inventoryservice.enums.ProductStatus;
+import org.axonframework.commandhandling.CommandExecutionException;
 import org.axonframework.commandhandling.CommandHandler;
 import org.axonframework.eventsourcing.EventSourcingHandler;
 import org.axonframework.modelling.command.AggregateIdentifier;
 import org.axonframework.modelling.command.AggregateLifecycle;
 import org.axonframework.spring.stereotype.Aggregate;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.ExceptionHandler;
+
+import java.util.Map;
+import java.util.concurrent.CompletionException;
+import java.util.concurrent.ExecutionException;
 
 @Aggregate
 public class ProductAggregate {
@@ -56,6 +64,32 @@ public class ProductAggregate {
         this.id = e.getId();
         this.quantity = e.getQuantity();
         this.status = e.getStatus();
+    }
+    @ExceptionHandler(Exception.class)
+    public ResponseEntity<Map<String, Object>> handle(Exception ex) {
+        // Remonte jusqu'à l'exception d'origine (celle levée par l'agrégat ou le handler)
+        Throwable root = ex;
+        while (root.getCause() != null && (root instanceof CompletionException
+                || root instanceof ExecutionException
+                || root instanceof CommandExecutionException)) {
+            root = root.getCause();
+        }
+
+        HttpStatus status;
+        if (root instanceof IllegalArgumentException || root instanceof IllegalStateException) {
+            status = HttpStatus.BAD_REQUEST;          // 400 : erreur métier
+        } else if (root.getMessage() != null && root.getMessage().contains("introuvable")) {
+            status = HttpStatus.NOT_FOUND;            // 404 : ressource absente
+        } else {
+            status = HttpStatus.INTERNAL_SERVER_ERROR;
+        }
+
+        return ResponseEntity.status(status).body(Map.of(
+                "status", status.value(),
+                "error", status.getReasonPhrase(),
+                "message", root.getMessage() != null ? root.getMessage() : "Erreur inattendue",
+                "path", ""
+        ));
     }
 
     @EventSourcingHandler
