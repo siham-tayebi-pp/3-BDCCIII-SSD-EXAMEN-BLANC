@@ -29,7 +29,7 @@ public class OrderCommandController {
     }
 
     @PostMapping
-    @PreAuthorize("hasAnyAuthority('USER','ADMIN')")
+//    @PreAuthorize("hasAnyAuthority('USER','ADMIN')")
     public CompletableFuture<String> create(@RequestBody CreateOrderRequest request) {
         List<OrderLine> lines = validationService.validateAndBuildLines(
                 request.customerId(), request.lines());
@@ -43,7 +43,7 @@ public class OrderCommandController {
     }
 
     @PutMapping("/{id}/status")
-    @PreAuthorize("hasAuthority('ADMIN')")
+//    @PreAuthorize("hasAuthority('ADMIN')")
     public CompletableFuture<String> changeStatus(@PathVariable String id,
                                                   @RequestBody ChangeStatusRequest request) {
         return commandGateway.send(new ChangeOrderStatusCommand(id, request.status()));

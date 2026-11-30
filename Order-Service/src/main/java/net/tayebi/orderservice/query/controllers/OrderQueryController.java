@@ -23,21 +23,21 @@ public class OrderQueryController {
     }
 
     @GetMapping
-    @PreAuthorize("hasAnyAuthority('USER','ADMIN')")
+//    @PreAuthorize("hasAnyAuthority('USER','ADMIN')")
     public CompletableFuture<List<Order>> all() {
         return queryGateway.query(new GetAllOrdersQuery(),
                 ResponseTypes.multipleInstancesOf(Order.class));
     }
 
     @GetMapping("/{id}")
-    @PreAuthorize("hasAnyAuthority('USER','ADMIN')")
+//    @PreAuthorize("hasAnyAuthority('USER','ADMIN')")
     public CompletableFuture<Order> byId(@PathVariable String id) {
         return queryGateway.query(new GetOrderByIdQuery(id),
                 ResponseTypes.instanceOf(Order.class));
     }
 
     @GetMapping("/customer/{customerId}")
-    @PreAuthorize("hasAnyAuthority('USER','ADMIN')")
+//    @PreAuthorize("hasAnyAuthority('USER','ADMIN')")
     public CompletableFuture<List<Order>> byCustomer(@PathVariable String customerId) {
         return queryGateway.query(new GetOrdersByCustomerQuery(customerId),
                 ResponseTypes.multipleInstancesOf(Order.class));
