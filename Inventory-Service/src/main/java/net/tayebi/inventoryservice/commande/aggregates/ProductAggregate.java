@@ -1,5 +1,10 @@
 package net.tayebi.inventoryservice.commande.aggregates;
 
+import net.tayebi.inventoryservice.commande.commandes.CreateProductCommand;
+import net.tayebi.inventoryservice.commande.commandes.UpdateStockCommand;
+import net.tayebi.inventoryservice.commande.events.ProductCreatedEvent;
+import net.tayebi.inventoryservice.commande.events.StockUpdatedEvent;
+import net.tayebi.inventoryservice.enums.ProductStatus;
 import org.axonframework.commandhandling.CommandHandler;
 import org.axonframework.eventsourcing.EventSourcingHandler;
 import org.axonframework.modelling.command.AggregateIdentifier;
@@ -37,14 +42,14 @@ public class ProductAggregate {
 
     @EventSourcingHandler
     public void on(ProductCreatedEvent e) {
-        this.id = e.id();
-        this.quantity = e.quantity();
-        this.status = e.status();
+        this.id = e.getId();
+        this.quantity = e.getQuantity();
+        this.status = e.getStatus();
     }
 
     @EventSourcingHandler
     public void on(StockUpdatedEvent e) {
-        this.quantity = e.newQuantity();
+        this.quantity = e.getNewQuantity();
         if (this.quantity == 0) this.status = ProductStatus.RUPTURE;
     }
 }
