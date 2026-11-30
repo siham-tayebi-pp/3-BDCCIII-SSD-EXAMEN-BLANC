@@ -6,16 +6,16 @@ import net.tayebi.orderservice.commande.events.OrderCreatedEvent;
 import net.tayebi.orderservice.commande.events.OrderLine;
 import org.axonframework.eventhandling.EventHandler;
 //import org.springframework.cloud.stream.function.StreamBridge;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.cloud.stream.function.StreamBridge;
 import org.springframework.stereotype.Component;
 
 @Component
 public class OrderKafkaPublisher {
+@Autowired
+    private  StreamBridge streamBridge;
 
-    private final StreamBridge streamBridge;
 
-    public OrderKafkaPublisher(StreamBridge streamBridge) {
-        this.streamBridge = streamBridge;
-    }
 
     @EventHandler
     public void on(OrderCreatedEvent event) {

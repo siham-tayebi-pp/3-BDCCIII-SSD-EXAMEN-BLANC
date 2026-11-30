@@ -82,6 +82,6 @@ public class OrderAggregate {
     @EventSourcingHandler
     public void on(OrderStatusChangedEvent e) {
 
-        this.status = e.getStatus();
+        this.status = e.getNewStatus();
     }
 }

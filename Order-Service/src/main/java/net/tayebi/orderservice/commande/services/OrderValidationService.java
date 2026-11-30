@@ -17,7 +17,7 @@ public class OrderValidationService {
     @Autowired
     private  CustomerRestClient customerClient;
     @Autowired
-    private final ProductRestClient productClient;
+    private  ProductRestClient productClient;
 
 
 
