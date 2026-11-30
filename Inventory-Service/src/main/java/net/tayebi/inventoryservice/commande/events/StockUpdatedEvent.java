@@ -8,11 +8,8 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 
-// Événement immuable
-public class CustomerCreatedEvent{
+public class StockUpdatedEvent{
    private String id;
-    private   String name;
-    private String address;
-    private  String email;
-    private String phone;
+   private int newQuantity;
+
 }
