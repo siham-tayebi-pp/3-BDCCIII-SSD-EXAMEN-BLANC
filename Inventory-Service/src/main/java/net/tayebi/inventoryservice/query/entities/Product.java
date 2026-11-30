@@ -4,8 +4,6 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import lombok.*;
 
-package net.enset.inventory.query.entities;
-
 import jakarta.persistence.*;
 import lombok.*;
 import net.tayebi.inventoryservice.enums.ProductStatus;

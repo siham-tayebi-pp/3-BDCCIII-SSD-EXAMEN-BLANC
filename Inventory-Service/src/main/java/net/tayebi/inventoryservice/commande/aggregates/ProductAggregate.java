@@ -35,9 +35,20 @@ public class ProductAggregate {
     public void handle(UpdateStockCommand cmd) {
         if (status == ProductStatus.ABANDON)
             throw new IllegalStateException("Produit abandonné : stock non modifiable");
-        if (quantity + cmd.getDelta() < 0)
+
+        int newQuantity = quantity + cmd.getDelta();
+        if (newQuantity < 0)
             throw new IllegalStateException("Stock insuffisant");
-        AggregateLifecycle.apply(new StockUpdatedEvent(cmd.getId(), quantity + cmd.getDelta()));
+
+        // Règle de statut calculée dans la fonction de décision
+        ProductStatus newStatus = status;
+        if (newQuantity == 0)
+            newStatus = ProductStatus.RUPTURE;
+        else if (status == ProductStatus.RUPTURE)
+            newStatus = ProductStatus.DISPONIBLE;
+
+        // 3 arguments, conforme au constructeur de StockUpdatedEvent
+        AggregateLifecycle.apply(new StockUpdatedEvent(cmd.getId(), newQuantity, newStatus));
     }
 
     @EventSourcingHandler
@@ -49,7 +60,8 @@ public class ProductAggregate {
 
     @EventSourcingHandler
     public void on(StockUpdatedEvent e) {
+        // Recopie simplement l'état déjà calculé
         this.quantity = e.getNewQuantity();
-        if (this.quantity == 0) this.status = ProductStatus.RUPTURE;
+        this.status = e.getNewStatus();
     }
 }
